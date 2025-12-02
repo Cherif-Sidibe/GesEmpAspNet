@@ -1,0 +1,123 @@
+@{
+    ViewData["Title"] = "Departement ";
+    
+}
+@model IEnumerable<Models.Departement>
+<body class="bg-light">
+    <div class="container py-4">
+        <h1 class="fw-bold mb-4">Liste des Départements</h1>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                        @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                <form asp-action="Create" method="post" class="row g-2 mb-4">
+                    <div class="col-8">
+                        <input type="text"
+                               name="name"
+                               class="form-control"
+                               placeholder="Ajouter un département..."
+                               value="@(Context.Request.HasFormContentType ? Context.Request.Form["name"].ToString() : string.Empty)" />
+                        @if (ViewData.ModelState["Name"]?.Errors.Count > 0)
+                        {
+                            <span class="text-danger small">
+                                @ViewData.ModelState["Name"]!.Errors.First().ErrorMessage
+                            </span>
+                        }
+                    </div>
+                    <div class="col-2">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-plus"></i>
+                            Ajouter
+                        </button>
+                    </div>
+                </form>
+
+                <div class="table-responsive mb-4">
+                    <table class="table table-hover align-middle table-borderless">
+                        <thead class="table-light">
+                            <tr class="" style="border-bottom :3px solid #4c4e4e ;">
+                                <th class="align-middle">ID</th>
+                                <th class="align-middle">Nom</th>
+                                <th class="align-middle">Nbre Employés</th>
+                                <th class="align-middle">Date de Création</th>
+                                <th class="align-middle">Statut</th>
+                                <th class="align-middle">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-light">
+                        @foreach (var departement in Model)
+                        {
+                            <tr>
+                                <td class="align-middle">@departement.Id</td>
+                                <td class="align-middle">@departement.Name</td>
+                                <td class="align-middle ">
+                                    @(departement.Employes?.Count(e => e.IsActive) ?? 0)
+                                </td>
+                                <td class="align-middle">@departement.DateCreation.ToString("dd/MM/yyyy")</td>
+                                <td class="align-middle">
+                                    @if (departement.IsActive)
+                                    {
+                                        <span class="badge bg-success">Actif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactif</span>
+                                    }
+                                </td>
+                                <td class="align-middle">
+                                    <a asp-controller="Employe"
+                                       asp-action="Index"
+                                       asp-route-departementId="@departement.Id"
+                                       class="btn btn-info btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                        Employés
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav aria-label="Page navigation">
+                    @{
+                        int currentPage = ViewBag.Page ?? 1;
+                        int totalPages = ViewBag.TotalPages ?? 1;
+                    }
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(currentPage - 1)">
+                                Précédent
+                            </a>
+                        </li>
+
+                        @for (var i = 1; i <= totalPages; i++)
+                        {
+                            <li class="page-item @(i == currentPage ? "active" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@i">
+                                    @i
+                                </a>
+                            </li>
+                        }
+
+                        <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                            <a class="page-link"
+                               asp-action="Index"
+                               asp-route-page="@(currentPage + 1)">
+                                Suivant
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+</body>
